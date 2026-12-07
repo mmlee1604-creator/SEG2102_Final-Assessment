@@ -1,4 +1,4 @@
-﻿Dataset_Orders,Experiment,Model,Storage_Total_MB,avg_ms,median_ms,min_ms,max_ms,std_dev_ms
+Dataset_Orders,Experiment,Model,Storage_Total_MB,avg_ms,median_ms,min_ms,max_ms,std_dev_ms
 1000,E1_Read_Single_Order,Embedded,0.8124,0.7798,0.6094,0.2748,5.1414,0.876
 1000,E1_Read_Single_Order,Referenced,1.0431,3.0681,2.9546,1.3972,6.6317,1.0679
 1000,E2_Read_Customer_Orders,Embedded,0.8124,0.9836,0.9931,0.3863,1.7097,0.3593
@@ -15,11 +15,11 @@
 10000,E3_Update_Item_Quantity,Referenced,8.6399,1.3618,1.4634,0.4384,2.3246,0.4507
 10000,E4_Insert_Order_With_Items,Embedded,6.6847,0.892,0.9415,0.353,1.4549,0.329
 10000,E4_Insert_Order_With_Items,Referenced,8.6399,2.2182,1.9901,1.1632,6.5413,1.0657
-50000,E1_Read_Single_Order,Embedded,33.8067,0.4114,0.3456,0.2116,1.0028,0.216
-50000,E1_Read_Single_Order,Referenced,45.2154,2.6215,2.3555,1.2991,4.7785,0.8675
-50000,E2_Read_Customer_Orders,Embedded,33.8067,0.8581,0.8153,0.3578,2.2156,0.411
-50000,E2_Read_Customer_Orders,Referenced,45.2154,2.7043,2.1497,1.4505,4.8286,1.0602
-50000,E3_Update_Item_Quantity,Embedded,33.8067,0.8608,0.773,0.3437,1.8083,0.4092
-50000,E3_Update_Item_Quantity,Referenced,45.2154,1.2359,1.0004,0.4149,4.2769,0.7456
-50000,E4_Insert_Order_With_Items,Embedded,33.8067,0.4309,0.3699,0.22,0.9133,0.2031
-50000,E4_Insert_Order_With_Items,Referenced,45.2154,0.8774,0.8112,0.5524,1.4656,0.266
+50000,E1_Read_Single_Order,Embedded,34.0489,0.7963,0.7347,0.4318,1.4945,0.2836
+50000,E1_Read_Single_Order,Referenced,45.6685,4.2575,4.1026,2.8854,5.4593,0.7643
+50000,E2_Read_Customer_Orders,Embedded,34.0489,1.288,1.2558,0.7065,1.9944,0.3385
+50000,E2_Read_Customer_Orders,Referenced,45.6685,6.6433,6.0639,3.6056,20.0507,3.2205
+50000,E3_Update_Item_Quantity,Embedded,34.0489,1.7545,1.4998,0.7072,5.0082,1.1925
+50000,E3_Update_Item_Quantity,Referenced,45.6685,1.1986,1.1067,0.8189,1.9916,0.3133
+50000,E4_Insert_Order_With_Items,Embedded,34.0489,0.9928,1.0324,0.4978,1.4523,0.2409
+50000,E4_Insert_Order_With_Items,Referenced,45.6685,2.0183,2.0028,1.3493,2.9935,0.3674

@@ -85,6 +85,18 @@ def main():
     target_customer_id = sample_order["CustomerID"]
     target_product_id = sample_order[EMBEDDED_ARRAY_FIELD][0]["ProductID"]
 
+    # E4 test items: Subtotal = Product.Price x Quantity, using the real product prices
+    e4_lines = [("I999997", "P0001", 1), ("I999998", "P0002", 2), ("I999999", "P0003", 1)]
+    e4_prices = {
+        p["ProductID"]: p["Price"]
+        for p in db_emb.products.find({"ProductID": {"$in": [pid for _, pid, _ in e4_lines]}})
+    }
+    e4_items = [
+        {"OrderItemID": item_id, "ProductID": pid, "Quantity": qty,
+         "Subtotal": round(e4_prices[pid] * qty, 2)}
+        for item_id, pid, qty in e4_lines
+    ]
+
     # Measure database storage sizes in MB for both models
     emb_data_mb, emb_idx_mb, emb_total_mb = get_storage_stats_mb(db_emb)
     ref_data_mb, ref_idx_mb, ref_total_mb = get_storage_stats_mb(db_ref)
@@ -171,11 +183,7 @@ def main():
                 "CustomerID": target_customer_id,
                 "OrderDate": "2025-12-01",
                 "Status": "Pending",
-                EMBEDDED_ARRAY_FIELD: [
-                    {"OrderItemID": "I999997", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
-                    {"OrderItemID": "I999998", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
-                    {"OrderItemID": "I999999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
-                ]
+                EMBEDDED_ARRAY_FIELD: [dict(item) for item in e4_items],
             }),
             lambda: db_emb.orders.delete_one({"OrderID": "O99999"}),
         ),
@@ -191,9 +199,7 @@ def main():
                     "Status": "Pending",
                 }),
                 db_ref[REF_ITEMS_COL].insert_many([
-                    {"OrderItemID": "I999997", "OrderID": "O99999", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
-                    {"OrderItemID": "I999998", "OrderID": "O99999", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
-                    {"OrderItemID": "I999999", "OrderID": "O99999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
+                    {"OrderItemID": item["OrderItemID"], "OrderID": "O99999", **item} for item in e4_items
                 ])
             ),
             lambda: (
