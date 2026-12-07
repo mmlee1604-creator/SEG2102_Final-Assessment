@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 SEED = 2102
-N_CUSTOMERS, N_PRODUCTS, N_ORDERS, N_ITEMS = 10_000, 1_000, 10_000, 40_000
+N_CUSTOMERS, N_PRODUCTS, N_ORDERS, N_ITEMS = 50_000, 1_000, 50_000, 200_000
 MAX_ITEMS_PER_ORDER = 8
 
 random.seed(SEED)
@@ -156,7 +156,7 @@ def validate(customers, products, orders, items):
     price = {p["ProductID"]: p["Price"] for p in products}
     assert all(i["Subtotal"] == round(price[i["ProductID"]] * i["Quantity"], 2) for i in items)
     assert all(len(o["OrderID"]) == 6 and o["Status"] in STATUSES for o in orders)
-    assert all(len(i["OrderItemID"]) == 6 and i["Quantity"] > 0 and i["Subtotal"] > 0
+    assert all(len(i["OrderItemID"]) >= 6 and i["Quantity"] > 0 and i["Subtotal"] > 0
                for i in items)
 
 
