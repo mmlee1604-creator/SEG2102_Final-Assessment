@@ -84,8 +84,8 @@ embedded_product_ids = set(
 invalid_items = 0
 total_items = 0
 
-for order in embedded.orders.find({}, {"Items": 1}):
-    for item in order.get("Items", []):
+for order in embedded.orders.find({}, {"OrderItems": 1}):
+    for item in order.get("OrderItems", []):
         total_items += 1
 
         if item.get("ProductID") not in embedded_product_ids:

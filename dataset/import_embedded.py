@@ -24,7 +24,7 @@ for item in order_items:
     order_id = item["OrderID"]
 
     # Keep the original order item fields,
-    # but remove OrderID because it is no longer needed inside Items
+    # but remove OrderID because it is no longer needed inside OrderItems
     embedded_item = {
         key: value
         for key, value in item.items()
@@ -33,9 +33,9 @@ for item in order_items:
 
     items_by_order[order_id].append(embedded_item)
 
-# Add Items array to each order
+# Add OrderItems array to each order
 for order in orders:
-    order["Items"] = items_by_order[order["OrderID"]]
+    order["OrderItems"] = items_by_order[order["OrderID"]]
 
 # Import into MongoDB
 db.orders.drop()

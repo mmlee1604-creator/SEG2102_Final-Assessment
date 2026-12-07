@@ -17,7 +17,7 @@ WARMUP_RUNS = 5
 MEASURED_RUNS = 30
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-OUTPUT_CSV = ROOT_DIR / "scripts" / "benchmark_results.csv"
+OUTPUT_CSV = ROOT_DIR / "results" / "benchmark_results.csv"
 
 
 # HELPER FUNCTIONS
@@ -212,23 +212,29 @@ def main():
         "avg_ms", "median_ms", "min_ms", "max_ms", "std_dev_ms"
     ]
 
-    # Open CSV in append mode ('a') so multiple dataset runs (E5) accumulate in one file
-    with open(OUTPUT_CSV, mode="a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not file_exists:
-            writer.writeheader()
+    # Keep results from other dataset sizes (E5) and replace any earlier rows for this size,
+    # so rerunning a size never leaves duplicate rows in the CSV
+    kept_rows = []
+    if file_exists:
+        with open(OUTPUT_CSV, newline="", encoding="utf-8-sig") as f:
+            kept_rows = [r for r in csv.DictReader(f) if int(r["Dataset_Orders"]) != dataset_size]
 
-        for exp_name, model_name, storage_mb, op_fn, clean_fn in experiments:
-            metrics = run_benchmark(op_fn, clean_fn)
-            row = {
-                "Dataset_Orders": dataset_size,
-                "Experiment": exp_name,
-                "Model": model_name,
-                "Storage_Total_MB": storage_mb,
-                **metrics,
-            }
-            writer.writerow(row)
-            print(f"[{dataset_size:,}] {exp_name} | {model_name:10s} -> Avg: {metrics['avg_ms']} ms | Storage: {storage_mb} MB")
+    new_rows = []
+    for exp_name, model_name, storage_mb, op_fn, clean_fn in experiments:
+        metrics = run_benchmark(op_fn, clean_fn)
+        new_rows.append({
+            "Dataset_Orders": dataset_size,
+            "Experiment": exp_name,
+            "Model": model_name,
+            "Storage_Total_MB": storage_mb,
+            **metrics,
+        })
+        print(f"[{dataset_size:,}] {exp_name} | {model_name:10s} -> Avg: {metrics['avg_ms']} ms | Storage: {storage_mb} MB")
+
+    with open(OUTPUT_CSV, mode="w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(kept_rows + new_rows)
 
     print(f"\nDone! Results saved to {OUTPUT_CSV}")
 
