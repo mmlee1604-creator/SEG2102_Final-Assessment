@@ -1,7 +1,9 @@
 import csv
+import itertools
 import time
 import statistics
 import os
+from datetime import datetime
 from pathlib import Path
 from pymongo import MongoClient
 
@@ -48,7 +50,7 @@ def run_benchmark(operation_fn, cleanup_fn=None):
         if cleanup_fn:
             cleanup_fn()
 
-    # Phase B: Measured runs (30 repetitions) -- FIXED INDENTATION HERE
+    # Phase B: Measured runs (30 repetitions)
     times_ms = []
     for _ in range(MEASURED_RUNS):
         start = time.perf_counter()
@@ -58,7 +60,7 @@ def run_benchmark(operation_fn, cleanup_fn=None):
         if cleanup_fn:
             cleanup_fn()
 
-    # Return all 5 required statistical metrics -- FIXED INDENTATION HERE
+    # Return all 5 required statistical metrics
     return {
         "avg_ms": round(statistics.mean(times_ms), 4),
         "median_ms": round(statistics.median(times_ms), 4),
@@ -83,7 +85,46 @@ def main():
     sample_order = db_emb.orders.find_one({"OrderID": "O00500"}) or db_emb.orders.find_one()
     target_order_id = sample_order["OrderID"]
     target_customer_id = sample_order["CustomerID"]
-    target_product_id = sample_order[EMBEDDED_ARRAY_FIELD][0]["ProductID"]
+    target_item = sample_order[EMBEDDED_ARRAY_FIELD][0]
+    target_product_id = target_item["ProductID"]
+    original_qty, original_subtotal = target_item["Quantity"], target_item["Subtotal"]
+    target_price = db_emb.products.find_one({"ProductID": target_product_id})["Price"]
+
+    # E3 cycles through quantities 1..10 so every run writes a value different from the
+    # current one (a $set to the same value is a no-op). Subtotal is updated with it.
+    def e3_next_values(qty_cycle):
+        qty = next(qty_cycle)
+        return qty, round(target_price * qty, 2)
+
+    emb_qty_cycle = itertools.cycle(range(1, 11))
+    ref_qty_cycle = itertools.cycle(range(1, 11))
+
+    def e3_update_embedded():
+        qty, subtotal = e3_next_values(emb_qty_cycle)
+        return db_emb.orders.update_one(
+            {"OrderID": target_order_id, f"{EMBEDDED_ARRAY_FIELD}.ProductID": target_product_id},
+            {"$set": {f"{EMBEDDED_ARRAY_FIELD}.$.Quantity": qty,
+                      f"{EMBEDDED_ARRAY_FIELD}.$.Subtotal": subtotal}}
+        )
+
+    def e3_update_referenced():
+        qty, subtotal = e3_next_values(ref_qty_cycle)
+        return db_ref[REF_ITEMS_COL].update_one(
+            {"OrderID": target_order_id, "ProductID": target_product_id},
+            {"$set": {"Quantity": qty, "Subtotal": subtotal}}
+        )
+
+    def e3_restore():
+        """Put the E3 target item back to its original Quantity and Subtotal."""
+        db_emb.orders.update_one(
+            {"OrderID": target_order_id, f"{EMBEDDED_ARRAY_FIELD}.ProductID": target_product_id},
+            {"$set": {f"{EMBEDDED_ARRAY_FIELD}.$.Quantity": original_qty,
+                      f"{EMBEDDED_ARRAY_FIELD}.$.Subtotal": original_subtotal}}
+        )
+        db_ref[REF_ITEMS_COL].update_one(
+            {"OrderID": target_order_id, "ProductID": target_product_id},
+            {"$set": {"Quantity": original_qty, "Subtotal": original_subtotal}}
+        )
 
     # E4 test items: Subtotal = Product.Price x Quantity, using the real product prices
     e4_lines = [("I999997", "P0001", 1), ("I999998", "P0002", 2), ("I999999", "P0003", 1)]
@@ -156,20 +197,14 @@ def main():
             "E3_Update_Item_Quantity",
             "Embedded",
             emb_total_mb,
-            lambda: db_emb.orders.update_one(
-                {"OrderID": target_order_id, f"{EMBEDDED_ARRAY_FIELD}.ProductID": target_product_id},
-                {"$set": {f"{EMBEDDED_ARRAY_FIELD}.$.Quantity": 5}}
-            ),
+            e3_update_embedded,
             None,
         ),
         (
             "E3_Update_Item_Quantity",
             "Referenced",
             ref_total_mb,
-            lambda: db_ref[REF_ITEMS_COL].update_one(
-                {"OrderID": target_order_id, "ProductID": target_product_id},
-                {"$set": {"Quantity": 5}}
-            ),
+            e3_update_referenced,
             None,
         ),
 
@@ -181,7 +216,7 @@ def main():
             lambda: db_emb.orders.insert_one({
                 "OrderID": "O99999",
                 "CustomerID": target_customer_id,
-                "OrderDate": "2025-12-01",
+                "OrderDate": datetime(2025, 12, 1),
                 "Status": "Pending",
                 EMBEDDED_ARRAY_FIELD: [dict(item) for item in e4_items],
             }),
@@ -195,11 +230,13 @@ def main():
                 db_ref.orders.insert_one({
                     "OrderID": "O99999",
                     "CustomerID": target_customer_id,
-                    "OrderDate": "2025-12-01",
+                    "OrderDate": datetime(2025, 12, 1),
                     "Status": "Pending",
                 }),
                 db_ref[REF_ITEMS_COL].insert_many([
-                    {"OrderItemID": item["OrderItemID"], "OrderID": "O99999", **item} for item in e4_items
+                    {"OrderItemID": item["OrderItemID"], "OrderID": "O99999",
+                     **{k: v for k, v in item.items() if k != "OrderItemID"}}
+                    for item in e4_items
                 ])
             ),
             lambda: (
@@ -226,16 +263,23 @@ def main():
             kept_rows = [r for r in csv.DictReader(f) if int(r["Dataset_Orders"]) != dataset_size]
 
     new_rows = []
-    for exp_name, model_name, storage_mb, op_fn, clean_fn in experiments:
-        metrics = run_benchmark(op_fn, clean_fn)
-        new_rows.append({
-            "Dataset_Orders": dataset_size,
-            "Experiment": exp_name,
-            "Model": model_name,
-            "Storage_Total_MB": storage_mb,
-            **metrics,
-        })
-        print(f"[{dataset_size:,}] {exp_name} | {model_name:10s} -> Avg: {metrics['avg_ms']} ms | Storage: {storage_mb} MB")
+    try:
+        for exp_name, model_name, storage_mb, op_fn, clean_fn in experiments:
+            metrics = run_benchmark(op_fn, clean_fn)
+            new_rows.append({
+                "Dataset_Orders": dataset_size,
+                "Experiment": exp_name,
+                "Model": model_name,
+                "Storage_Total_MB": storage_mb,
+                **metrics,
+            })
+            print(f"[{dataset_size:,}] {exp_name} | {model_name:10s} -> Avg: {metrics['avg_ms']} ms | Storage: {storage_mb} MB")
+    finally:
+        # Leave the databases as they were loaded, even if a run fails part-way
+        e3_restore()
+        db_emb.orders.delete_one({"OrderID": "O99999"})
+        db_ref.orders.delete_one({"OrderID": "O99999"})
+        db_ref[REF_ITEMS_COL].delete_many({"OrderID": "O99999"})
 
     with open(OUTPUT_CSV, mode="w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)

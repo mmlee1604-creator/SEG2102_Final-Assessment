@@ -43,6 +43,7 @@ ax.set_xlabel("")
 plt.xticks(rotation=15, ha="right")
 for container in ax.containers:
     ax.bar_label(container, fmt="%.2f", padding=3, fontsize=8)
+ax.margins(y=0.1)  # headroom so the tallest bar label stays inside the plot
 plt.tight_layout()
 plt.savefig(CHARTS_DIR / "fig1_latency_comparison_50k.png", dpi=300)
 plt.close()
@@ -93,6 +94,7 @@ ax.set_xlabel("Dataset Size (Number of Orders)")
 plt.xticks(rotation=0)
 for container in ax.containers:
     ax.bar_label(container, fmt="%.2f", padding=3, fontsize=8)
+ax.margins(y=0.1)  # headroom so the tallest bar label stays inside the plot
 plt.tight_layout()
 plt.savefig(CHARTS_DIR / "fig4_storage_efficiency.png", dpi=300)
 plt.close()

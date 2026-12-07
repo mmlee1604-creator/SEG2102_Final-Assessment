@@ -100,4 +100,30 @@ if invalid_items == 0:
 else:
     print("Result: FAIL")
 
+
+# Every order must have at least one item (Orders 1 : 1..N OrderItem).
+# A plain reference check cannot catch this, so test it separately for both models.
+print("\n========== AT LEAST ONE ITEM PER ORDER ==========")
+
+ref_orders_with_items = set(referenced.orderItems.distinct("OrderID"))
+ref_total_orders = referenced.orders.count_documents({})
+ref_empty = ref_total_orders - referenced.orders.count_documents(
+    {"OrderID": {"$in": list(ref_orders_with_items)}}
+)
+
+print("\nReferenced Orders -> OrderItems")
+print(f"Total orders: {ref_total_orders}")
+print(f"Orders without items: {ref_empty}")
+print("Result: PASS" if ref_empty == 0 else "Result: FAIL")
+
+emb_total_orders = embedded.orders.count_documents({})
+emb_empty = embedded.orders.count_documents({
+    "$or": [{"OrderItems": {"$exists": False}}, {"OrderItems": {"$size": 0}}]
+})
+
+print("\nEmbedded Orders -> OrderItems")
+print(f"Total orders: {emb_total_orders}")
+print(f"Orders without items: {emb_empty}")
+print("Result: PASS" if emb_empty == 0 else "Result: FAIL")
+
 client.close()
