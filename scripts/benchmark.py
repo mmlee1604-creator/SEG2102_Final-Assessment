@@ -172,9 +172,9 @@ def main():
                 "OrderDate": "2025-12-01",
                 "Status": "Pending",
                 EMBEDDED_ARRAY_FIELD: [
-                    {"OrderItemID": "I99997", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
-                    {"OrderItemID": "I99998", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
-                    {"OrderItemID": "I99999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
+                    {"OrderItemID": "I999997", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
+                    {"OrderItemID": "I999998", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
+                    {"OrderItemID": "I999999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
                 ]
             }),
             lambda: db_emb.orders.delete_one({"OrderID": "O99999"}),
@@ -191,9 +191,9 @@ def main():
                     "Status": "Pending",
                 }),
                 db_ref[REF_ITEMS_COL].insert_many([
-                    {"OrderItemID": "I99997", "OrderID": "O99999", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
-                    {"OrderItemID": "I99998", "OrderID": "O99999", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
-                    {"OrderItemID": "I99999", "OrderID": "O99999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
+                    {"OrderItemID": "I999997", "OrderID": "O99999", "ProductID": "P0001", "Quantity": 1, "Subtotal": 50.00},
+                    {"OrderItemID": "I999998", "OrderID": "O99999", "ProductID": "P0002", "Quantity": 2, "Subtotal": 100.00},
+                    {"OrderItemID": "I999999", "OrderID": "O99999", "ProductID": "P0003", "Quantity": 1, "Subtotal": 75.00},
                 ])
             ),
             lambda: (

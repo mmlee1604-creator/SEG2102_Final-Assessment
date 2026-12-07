@@ -35,7 +35,8 @@ def main():
     items_by_order = {}
     for item in order_items:
         oid = item["OrderID"]
-        item_copy = {k: v for k, v in item.items() if k != "OrderID"}
+        # insert_many above added an _id to each item dict; embedded items must not carry it
+        item_copy = {k: v for k, v in item.items() if k not in ("OrderID", "_id")}
         items_by_order.setdefault(oid, []).append(item_copy)
 
     embedded_orders = []

@@ -131,7 +131,7 @@ def make_items(orders, products):
             n += 1
             qty = random.choices([1, 2, 3, 4, 5, 6, 10], [45, 25, 12, 8, 5, 3, 2])[0]
             rows.append({
-                "OrderItemID": f"I{n:05d}",
+                "OrderItemID": f"I{n:06d}",  # CHAR(7): I000001 .. I200000
                 "OrderID": order["OrderID"],
                 "ProductID": prod["ProductID"],
                 "Quantity": qty,
@@ -156,8 +156,9 @@ def validate(customers, products, orders, items):
     price = {p["ProductID"]: p["Price"] for p in products}
     assert all(i["Subtotal"] == round(price[i["ProductID"]] * i["Quantity"], 2) for i in items)
     assert all(len(o["OrderID"]) == 6 and o["Status"] in STATUSES for o in orders)
-    assert all(len(i["OrderItemID"]) >= 6 and i["Quantity"] > 0 and i["Subtotal"] > 0
+    assert all(len(i["OrderItemID"]) == 7 and i["Quantity"] > 0 and i["Subtotal"] > 0
                for i in items)
+    assert len({i["OrderItemID"] for i in items}) == N_ITEMS
 
 
 def main():
