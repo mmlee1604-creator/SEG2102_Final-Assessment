@@ -27,6 +27,7 @@ scripts/
 results/
   benchmark_results.csv    Latency statistics and storage size per dataset size, experiment and model
   charts/                  Figures 1-4
+screenshots/               Execution evidence from the final benchmark run (see Execution Evidence)
 References/                Journal articles cited in the report
 ```
 
@@ -95,13 +96,13 @@ Average latency in ms, from `results/benchmark_results.csv`:
 
 | Experiment | Embedded | Referenced |
 |------------|---------:|-----------:|
-| E1 single order read    | 0.94 | 2.92 |
-| E2 customer orders read | 1.14 | 3.27 |
-| E3 item quantity update | 1.48 | 1.34 |
-| E4 order + items insert | 0.79 | 1.50 |
+| E1 single order read    | 0.67 | 3.26 |
+| E2 customer orders read | 1.36 | 3.56 |
+| E3 item quantity update | 1.59 | 1.17 |
+| E4 order + items insert | 0.56 | 1.22 |
 | Total storage (MB)      | 33.48 | 44.89 |
 
-The embedded model was faster for reads and inserts and used less storage. Update times for the two models were roughly equal. Absolute latencies vary between sessions, so compare numbers only within one benchmark run.
+The embedded model was faster for reads and inserts and used less storage. For E3, the referenced model was slightly faster at all three dataset sizes (0.25–0.48 ms), likely because it updates a small `orderItems` document instead of an element inside the order's array. The absolute difference is small. Absolute latencies vary between sessions, so compare numbers only within one benchmark run.
 
 Charts:
 
@@ -109,3 +110,21 @@ Charts:
 - `results/charts/fig2_read_scalability.png`: E1 and E2 across dataset sizes
 - `results/charts/fig3_write_update_scalability.png`: E3 and E4 across dataset sizes
 - `results/charts/fig4_storage_efficiency.png`: storage size across dataset sizes
+
+## Execution Evidence
+
+Screenshots of the final benchmark run are in `screenshots/`. The latency and storage values in screenshots 01, 02 and 05 are the same values stored in `results/benchmark_results.csv` and reported above.
+
+| Screenshot | What it shows |
+|------------|---------------|
+| `01_run_1k.png` | Generate, load and benchmark the 1,000-order dataset |
+| `02_run_10k.png` | Generate, load and benchmark the 10,000-order dataset |
+| `03_prepare_50k.png` | Regenerate the 50,000-order dataset (`git status` shows `dataset/` is unchanged) and load it |
+| `04_check_references.png` | Referential integrity checks on the 50,000-order databases, all PASS |
+| `05_run_50k.png` | Benchmark the 50,000-order dataset, redraw the charts and export both databases |
+| `06_embedded_order.png` | Order `O00500` in MongoDB Compass with its embedded `OrderItems` array |
+| `07_referenced_lookup.png` | The same order in the referenced model, joined to `orderItems` with `$match` + `$lookup` |
+| `08_embedded_collections.png` | Collections, document counts and indexes in `ecommerce_embedded` |
+| `09_referenced_collections.png` | Collections, document counts and indexes in `ecommerce_referenced` |
+
+Screenshots 06 to 09 were taken after the final 50,000-order load, with the same indexes that `benchmark.py` creates. Compass shows sizes in decimal MB, while `benchmark.py` reports `Storage_Total_MB` as (data + index bytes) / 1024², so the two only roughly agree. The storage figures in this README and the report come from the CSV.

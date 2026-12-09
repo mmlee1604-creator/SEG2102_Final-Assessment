@@ -9,3 +9,6 @@ desktop.ini
 
 # Office temp files
 ~$*
+
+# Python cache
+__pycache__/
