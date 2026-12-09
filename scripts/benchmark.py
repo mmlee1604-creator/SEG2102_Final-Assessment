@@ -84,7 +84,17 @@ def main():
     # Fetch one real order from the database to get valid test IDs (Fixed "O00500")
     sample_order = db_emb.orders.find_one({"OrderID": "O00500"}) or db_emb.orders.find_one()
     target_order_id = sample_order["OrderID"]
-    target_customer_id = sample_order["CustomerID"]
+
+    # E2 target: the customer with the most orders (ties broken by lowest CustomerID),
+    # so E2 reads several orders instead of repeating E1's single-order read
+    top_customer = next(db_emb.orders.aggregate([
+        {"$group": {"_id": "$CustomerID", "n": {"$sum": 1}}},
+        {"$sort": {"n": -1, "_id": 1}},
+        {"$limit": 1},
+    ]))
+    target_customer_id, target_customer_orders = top_customer["_id"], top_customer["n"]
+    print(f"E2 target customer: {target_customer_id} ({target_customer_orders} orders)")
+
     target_item = sample_order[EMBEDDED_ARRAY_FIELD][0]
     target_product_id = target_item["ProductID"]
     original_qty, original_subtotal = target_item["Quantity"], target_item["Subtotal"]
