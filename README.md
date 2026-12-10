@@ -1,11 +1,19 @@
-# SEG2102 Final Assessment: Embedded vs Referenced Data Models in MongoDB
+# SEG2102 Final Assessment: Workload-Aware Schema Ranking for MongoDB (SRank Reproduction and WA-SRank)
 
-This project compares two MongoDB document models for the same e-commerce schema (Customer, Product, Orders, OrderItem):
+This repository re-implements the SRank schema-ranking method (Sachdeva et al., DKE 2024), proposes a workload-aware extension (WA-SRank), and evaluates both against measured MongoDB performance on an e-commerce schema (Customer, Product, Orders, OrderItem).
 
-- **Embedded**: each order document holds its items in an `OrderItems` array.
-- **Referenced**: order items live in a separate `orderItems` collection and are joined to orders with `$lookup`.
+## Problem statement
 
-Both models are loaded from the same synthetic dataset and benchmarked on read, update and insert operations at 1,000, 10,000 and 50,000 orders.
+A document database such as MongoDB lets the same data be stored with different amounts of embedding, and the choice changes read latency, write cost and storage. SRank ranks candidate schemas before deployment, but its score depends only on path coverage, the share of a query's entity pairs that a schema embeds. It therefore rewards embedding for reads and writes alike, gives every query the same weight regardless of how often it runs, and ignores the cost of updating data that is copied into many documents. As a result, SRank recommends the same schema for a read-heavy and a write-heavy workload, even though those workloads favour different designs.
+
+This project asks whether adding three workload-aware components to SRank (query frequency weighting F, access-root awareness A and a redundancy penalty R) makes the predicted ranking agree better with the measured ranking. The measured ranking comes from running five MongoDB schemas (S1-S5) under read-heavy, balanced and write-heavy workloads, at two dataset sizes and three client counts. An ablation study removes each component to measure its contribution.
+
+The work has two parts:
+
+1. **Preliminary experiment:** embedded vs referenced models (E1-E4 at 1,000, 10,000 and 50,000 orders), which shows how the data model affects each operation type.
+   - **Embedded**: each order document holds its items in an `OrderItems` array.
+   - **Referenced**: order items live in a separate `orderItems` collection and are joined to orders with `$lookup`.
+2. **Main study:** SRank baseline reproduction, the WA-SRank extension and the mixed-workload benchmark (see [Baseline (SRank) and proposed extension (WA-SRank)](#baseline-srank-and-proposed-extension-wa-srank)).
 
 ## Repository layout
 
@@ -24,11 +32,20 @@ scripts/
   benchmark.py             Runs experiments E1-E4 and writes results/benchmark_results.csv
   plot_results.py          Draws the charts in results/charts/
   export_data.py           Exports both databases to database/
+  srank_model.py           SRank and WA-SRank scoring (re-implementation of the base paper)
+  srank_reproduce_hrs.py   Reproduces the paper's HRS case (Tables 3-6)
+  srank_ecommerce.py       SRank, WA-SRank and ablation predictions for schemas S1-S5
+  load_schemas.py          Loads schemas S1-S5 into srank_s1 ... srank_s5
+  workload_benchmark.py    Correctness checks and mixed-workload benchmark on S1-S5
+  evaluate_ranking.py      Compares predicted and measured rankings, draws Figures 5-9
 results/
   benchmark_results.csv    Latency statistics and storage size per dataset size, experiment and model
   charts/                  Figures 1-4
+  srank/                   SRank reproduction, predictions, ranking evaluation and ablation summary
+  workload/                Workload benchmark runs, per-query latencies, storage, verification, Figures 5-9
 screenshots/               Execution evidence from the final benchmark run (see Execution Evidence)
 References/                Journal articles cited in the report
+LICENSE                    MIT License for the code, data and results
 ```
 
 ## Data model
@@ -49,8 +66,26 @@ Each order has 1 to 8 items, with no repeated product in one order. `Subtotal` e
 - Python packages:
 
 ```
-pip install pymongo pandas matplotlib
+pip install pymongo pandas matplotlib scipy
 ```
+
+### Test environment
+
+All committed results and screenshots were produced on this machine:
+
+| Item | Value |
+|------|-------|
+| Machine | Dell XPS 13 9345 (laptop) |
+| CPU | Qualcomm Snapdragon X Elite X1E80100, 12 cores / 12 threads (ARM64) |
+| RAM | 32 GB (31.6 GB usable) |
+| Storage | Samsung PM9C1a 1 TB NVMe SSD |
+| OS | Windows 11 Home, version 10.0.26300 (ARM64) |
+| DBMS | MongoDB Community Server 9.0.8, WiredTiger storage engine, default configuration (cache 15.3 GB) |
+| Topology | Single standalone `mongod` on the same machine as the client (no replica set, no sharding, authentication off) |
+| Language | Python 3.14.0 |
+| Libraries | pymongo 4.20.1, pandas 3.0.2, numpy 2.4.4, scipy 1.17.1, matplotlib 3.10.9 |
+
+The client and the database share the laptop, and background processes (OneDrive sync, the IDE) were running. The workload benchmark design accounts for this (see below), but absolute latencies are specific to this machine.
 
 ## Running the pipeline
 
@@ -143,10 +178,10 @@ With F, A and R all switched off, WA-SRank ranks schemas exactly like SRank.
 
 ```
 python scripts/srank_reproduce_hrs.py              # 1. reproduce the paper's HRS case (Tables 3-6)
-python scripts/srank_ecommerce.py                  # 2-4. SRank, WA-SRank and ablation predictions
-python scripts/load_schemas.py --orders 10000      # load S1-S5 at 10,000 orders
-python scripts/workload_benchmark.py               # 5-6. correctness checks, then mixed-workload benchmark
-python scripts/load_schemas.py --orders 50000      # repeat for 50,000 orders
+python scripts/srank_ecommerce.py                  # 2. SRank, WA-SRank and ablation predictions
+python scripts/load_schemas.py --orders 10000      # 3. load S1-S5 at 10,000 orders
+python scripts/workload_benchmark.py               # 4. correctness checks, then mixed-workload benchmark
+python scripts/load_schemas.py --orders 50000      # 5. repeat steps 3-4 for 50,000 orders
 python scripts/workload_benchmark.py
 python scripts/evaluate_ranking.py                 # 6. predicted vs measured rankings, charts
 ```
@@ -193,3 +228,7 @@ Screenshots of the final benchmark run are in `screenshots/`. The latency and st
 Screenshots 06 to 09 were taken after the final 50,000-order load, with the same indexes that `benchmark.py` creates. Compass shows sizes in decimal MB, while `benchmark.py` reports `Storage_Total_MB` as (data + index bytes) / 1024², so the two only roughly agree. The storage figures in this README and the report come from the CSV.
 
 Screenshots 10 to 13 rerun the SRank pipeline on the committed results. The scripts are deterministic, so they rewrote their output files with identical content; only the timestamp in `results/workload/verification_50000.txt` changed.
+
+## License
+
+The source code, generated datasets and results in this repository are released under the MIT License (see `LICENSE`). The SRank method belongs to its original authors (Sachdeva et al., doi:[10.1016/j.datak.2024.102360](https://doi.org/10.1016/j.datak.2024.102360)); this repository contains an independent re-implementation and no code from the paper, because none was published. The articles in `References/` remain the property of their publishers and authors and are not covered by the MIT License.

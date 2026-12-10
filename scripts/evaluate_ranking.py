@@ -3,8 +3,11 @@
 Run from the project root after srank_ecommerce.py and workload_benchmark.py:
   python scripts/evaluate_ranking.py
 
-Ground truth per (dataset size, workload, client count): the mean throughput of each
-schema over the repetitions (higher is better). For each ranking method:
+Ground truth per (dataset size, workload, client count), higher is better:
+  relative (main) : each schema's throughput divided by the mean throughput of all five
+                    schemas in the same repetition, then averaged over repetitions
+  raw             : plain mean throughput of each schema over the repetitions
+For each ranking method:
   Kendall tau-b, Spearman rho : rank agreement between predicted score and measured
                                 throughput over the 5 schemas (n = 5, so these are
                                 descriptive only; no significance is claimed)
