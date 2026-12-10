@@ -1,4 +1,4 @@
-# SEG2102 Final Assessment: Workload-Aware Schema Ranking for MongoDB (SRank Reproduction and WA-SRank)
+# WA-SRank: Workload-Aware Schema Ranking for MongoDB Document Stores
 
 This repository re-implements the SRank schema-ranking method (Sachdeva et al., DKE 2024), proposes a workload-aware extension (WA-SRank), and evaluates both against measured MongoDB performance on an e-commerce schema (Customer, Product, Orders, OrderItem).
 
