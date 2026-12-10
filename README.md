@@ -185,5 +185,11 @@ Screenshots of the final benchmark run are in `screenshots/`. The latency and st
 | `07_referenced_lookup.png` | The same order in the referenced model, joined to `orderItems` with `$match` + `$lookup` |
 | `08_embedded_collections.png` | Collections, document counts and indexes in `ecommerce_embedded` |
 | `09_referenced_collections.png` | Collections, document counts and indexes in `ecommerce_referenced` |
+| `10_srank_hrs_reproduction.png` | `srank_reproduce_hrs.py`: SRank re-implementation vs the paper's HRS case (Tables 4 and 5 fully match, Tables 3 and 6 47/49 cells) |
+| `11_srank_predictions.png` | `srank_ecommerce.py`: schema recommended by SRank and WA-SRank for each workload at 10,000 and 50,000 orders |
+| `12_workload_verification_50k.png` | `workload_benchmark.py --verify-only`: correctness and integrity checks on S1-S5 at 50,000 orders, all PASS |
+| `13_ranking_evaluation.png` | `evaluate_ranking.py`: ablation summary (Kendall tau, Spearman rho, top-1 hit, regret) computed from `results/workload/workload_runs.csv` |
 
 Screenshots 06 to 09 were taken after the final 50,000-order load, with the same indexes that `benchmark.py` creates. Compass shows sizes in decimal MB, while `benchmark.py` reports `Storage_Total_MB` as (data + index bytes) / 1024², so the two only roughly agree. The storage figures in this README and the report come from the CSV.
+
+Screenshots 10 to 13 rerun the SRank pipeline on the committed results. The scripts are deterministic, so they rewrote their output files with identical content; only the timestamp in `results/workload/verification_50000.txt` changed.

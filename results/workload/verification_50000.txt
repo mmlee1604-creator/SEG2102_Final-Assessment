@@ -1,4 +1,4 @@
-Correctness and integrity checks, 50,000 orders, 2026-12-10 15:20
+Correctness and integrity checks, 50,000 orders, 2026-12-10 18:00
 PASS Q1: identical result in all schemas for 25/25 random targets
 PASS Q2: identical result in all schemas for 25/25 random targets
 PASS Q3: identical result in all schemas for 25/25 random targets
