@@ -1,0 +1,9 @@
+Correctness and integrity checks, 10,000 orders, 2026-12-10 14:27
+PASS Q1: identical result in all schemas for 25/25 random targets
+PASS Q2: identical result in all schemas for 25/25 random targets
+PASS Q3: identical result in all schemas for 25/25 random targets
+PASS Q4: quantity update visible and identical in all schemas
+PASS Q5: inserted order readable with the same 3 items in all schemas
+PASS Q6: renamed product shown with the new name in all schemas (denormalised copies in S3/S5 updated)
+PASS Q6: stale product copies left after rename: {'S3': 0, 'S5': 0}
+PASS cleanup: test order removed, item and product restored to loaded values

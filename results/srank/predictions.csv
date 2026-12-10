@@ -1,0 +1,211 @@
+Dataset_Orders,Workload,Method,Schema,Score,Rank
+10000,read_heavy,SRank (baseline),S1,0.574074,5
+10000,read_heavy,SRank (baseline),S2,0.851852,4
+10000,read_heavy,SRank (baseline),S3,0.907407,3
+10000,read_heavy,SRank (baseline),S4,0.962963,2
+10000,read_heavy,SRank (baseline),S5,1.018519,1
+10000,read_heavy,WA-SRank (full),S1,0.0,5
+10000,read_heavy,WA-SRank (full),S2,0.303333,2
+10000,read_heavy,WA-SRank (full),S3,0.399829,1
+10000,read_heavy,WA-SRank (full),S4,0.156667,4
+10000,read_heavy,WA-SRank (full),S5,0.253162,3
+10000,read_heavy,WA-SRank w/o F,S1,0.0,3
+10000,read_heavy,WA-SRank w/o F,S2,0.166667,1
+10000,read_heavy,WA-SRank w/o F,S3,0.163814,2
+10000,read_heavy,WA-SRank w/o F,S4,-0.055556,4
+10000,read_heavy,WA-SRank w/o F,S5,-0.058408,5
+10000,read_heavy,WA-SRank w/o A,S1,0.0,5
+10000,read_heavy,WA-SRank w/o A,S2,0.33,4
+10000,read_heavy,WA-SRank w/o A,S3,0.426496,3
+10000,read_heavy,WA-SRank w/o A,S4,0.446667,2
+10000,read_heavy,WA-SRank w/o A,S5,0.543162,1
+10000,read_heavy,WA-SRank w/o R,S1,0.0,5
+10000,read_heavy,WA-SRank w/o R,S2,0.303333,2
+10000,read_heavy,WA-SRank w/o R,S3,0.403333,1
+10000,read_heavy,WA-SRank w/o R,S4,0.156667,4
+10000,read_heavy,WA-SRank w/o R,S5,0.256667,3
+10000,read_heavy,WA-SRank (rho=0.5),S1,0.0,5
+10000,read_heavy,WA-SRank (rho=0.5),S2,0.303333,2
+10000,read_heavy,WA-SRank (rho=0.5),S3,0.401581,1
+10000,read_heavy,WA-SRank (rho=0.5),S4,0.156667,4
+10000,read_heavy,WA-SRank (rho=0.5),S5,0.254914,3
+10000,read_heavy,WA-SRank (rho=2.0),S1,0.0,5
+10000,read_heavy,WA-SRank (rho=2.0),S2,0.303333,2
+10000,read_heavy,WA-SRank (rho=2.0),S3,0.396324,1
+10000,read_heavy,WA-SRank (rho=2.0),S4,0.156667,4
+10000,read_heavy,WA-SRank (rho=2.0),S5,0.249658,3
+10000,balanced,SRank (baseline),S1,0.574074,5
+10000,balanced,SRank (baseline),S2,0.851852,4
+10000,balanced,SRank (baseline),S3,0.907407,3
+10000,balanced,SRank (baseline),S4,0.962963,2
+10000,balanced,SRank (baseline),S5,1.018519,1
+10000,balanced,WA-SRank (full),S1,0.0,3
+10000,balanced,WA-SRank (full),S2,0.15,2
+10000,balanced,WA-SRank (full),S3,0.185811,1
+10000,balanced,WA-SRank (full),S4,-0.12,5
+10000,balanced,WA-SRank (full),S5,-0.084189,4
+10000,balanced,WA-SRank w/o F,S1,0.0,3
+10000,balanced,WA-SRank w/o F,S2,0.166667,1
+10000,balanced,WA-SRank w/o F,S3,0.163814,2
+10000,balanced,WA-SRank w/o F,S4,-0.055556,4
+10000,balanced,WA-SRank w/o F,S5,-0.058408,5
+10000,balanced,WA-SRank w/o A,S1,0.0,5
+10000,balanced,WA-SRank w/o A,S2,0.316667,4
+10000,balanced,WA-SRank w/o A,S3,0.352478,3
+10000,balanced,WA-SRank w/o A,S4,0.44,2
+10000,balanced,WA-SRank w/o A,S5,0.475811,1
+10000,balanced,WA-SRank w/o R,S1,0.0,3
+10000,balanced,WA-SRank w/o R,S2,0.15,2
+10000,balanced,WA-SRank w/o R,S3,0.203333,1
+10000,balanced,WA-SRank w/o R,S4,-0.12,5
+10000,balanced,WA-SRank w/o R,S5,-0.066667,4
+10000,balanced,WA-SRank (rho=0.5),S1,0.0,3
+10000,balanced,WA-SRank (rho=0.5),S2,0.15,2
+10000,balanced,WA-SRank (rho=0.5),S3,0.194572,1
+10000,balanced,WA-SRank (rho=0.5),S4,-0.12,5
+10000,balanced,WA-SRank (rho=0.5),S5,-0.075428,4
+10000,balanced,WA-SRank (rho=2.0),S1,0.0,3
+10000,balanced,WA-SRank (rho=2.0),S2,0.15,2
+10000,balanced,WA-SRank (rho=2.0),S3,0.168289,1
+10000,balanced,WA-SRank (rho=2.0),S4,-0.12,5
+10000,balanced,WA-SRank (rho=2.0),S5,-0.101711,4
+10000,write_heavy,SRank (baseline),S1,0.574074,5
+10000,write_heavy,SRank (baseline),S2,0.851852,4
+10000,write_heavy,SRank (baseline),S3,0.907407,3
+10000,write_heavy,SRank (baseline),S4,0.962963,2
+10000,write_heavy,SRank (baseline),S5,1.018519,1
+10000,write_heavy,WA-SRank (full),S1,0.0,1
+10000,write_heavy,WA-SRank (full),S2,0.0,1
+10000,write_heavy,WA-SRank (full),S3,-0.025045,3
+10000,write_heavy,WA-SRank (full),S4,-0.396667,4
+10000,write_heavy,WA-SRank (full),S5,-0.421711,5
+10000,write_heavy,WA-SRank w/o F,S1,0.0,3
+10000,write_heavy,WA-SRank w/o F,S2,0.166667,1
+10000,write_heavy,WA-SRank w/o F,S3,0.163814,2
+10000,write_heavy,WA-SRank w/o F,S4,-0.055556,4
+10000,write_heavy,WA-SRank w/o F,S5,-0.058408,5
+10000,write_heavy,WA-SRank w/o A,S1,0.0,5
+10000,write_heavy,WA-SRank w/o A,S2,0.3,3
+10000,write_heavy,WA-SRank w/o A,S3,0.274955,4
+10000,write_heavy,WA-SRank w/o A,S4,0.426667,1
+10000,write_heavy,WA-SRank w/o A,S5,0.401622,2
+10000,write_heavy,WA-SRank w/o R,S1,0.0,2
+10000,write_heavy,WA-SRank w/o R,S2,0.0,2
+10000,write_heavy,WA-SRank w/o R,S3,0.01,1
+10000,write_heavy,WA-SRank w/o R,S4,-0.396667,5
+10000,write_heavy,WA-SRank w/o R,S5,-0.386667,4
+10000,write_heavy,WA-SRank (rho=0.5),S1,0.0,1
+10000,write_heavy,WA-SRank (rho=0.5),S2,0.0,1
+10000,write_heavy,WA-SRank (rho=0.5),S3,-0.007522,3
+10000,write_heavy,WA-SRank (rho=0.5),S4,-0.396667,4
+10000,write_heavy,WA-SRank (rho=0.5),S5,-0.404189,5
+10000,write_heavy,WA-SRank (rho=2.0),S1,0.0,1
+10000,write_heavy,WA-SRank (rho=2.0),S2,0.0,1
+10000,write_heavy,WA-SRank (rho=2.0),S3,-0.06009,3
+10000,write_heavy,WA-SRank (rho=2.0),S4,-0.396667,4
+10000,write_heavy,WA-SRank (rho=2.0),S5,-0.456756,5
+50000,read_heavy,SRank (baseline),S1,0.574074,5
+50000,read_heavy,SRank (baseline),S2,0.851852,4
+50000,read_heavy,SRank (baseline),S3,0.907407,3
+50000,read_heavy,SRank (baseline),S4,0.962963,2
+50000,read_heavy,SRank (baseline),S5,1.018519,1
+50000,read_heavy,WA-SRank (full),S1,0.0,5
+50000,read_heavy,WA-SRank (full),S2,0.303333,2
+50000,read_heavy,WA-SRank (full),S3,0.398989,1
+50000,read_heavy,WA-SRank (full),S4,0.156667,4
+50000,read_heavy,WA-SRank (full),S5,0.252322,3
+50000,read_heavy,WA-SRank w/o F,S1,0.0,3
+50000,read_heavy,WA-SRank w/o F,S2,0.166667,1
+50000,read_heavy,WA-SRank w/o F,S3,0.149809,2
+50000,read_heavy,WA-SRank w/o F,S4,-0.055556,4
+50000,read_heavy,WA-SRank w/o F,S5,-0.072413,5
+50000,read_heavy,WA-SRank w/o A,S1,0.0,5
+50000,read_heavy,WA-SRank w/o A,S2,0.33,4
+50000,read_heavy,WA-SRank w/o A,S3,0.425655,3
+50000,read_heavy,WA-SRank w/o A,S4,0.446667,2
+50000,read_heavy,WA-SRank w/o A,S5,0.542322,1
+50000,read_heavy,WA-SRank w/o R,S1,0.0,5
+50000,read_heavy,WA-SRank w/o R,S2,0.303333,2
+50000,read_heavy,WA-SRank w/o R,S3,0.403333,1
+50000,read_heavy,WA-SRank w/o R,S4,0.156667,4
+50000,read_heavy,WA-SRank w/o R,S5,0.256667,3
+50000,read_heavy,WA-SRank (rho=0.5),S1,0.0,5
+50000,read_heavy,WA-SRank (rho=0.5),S2,0.303333,2
+50000,read_heavy,WA-SRank (rho=0.5),S3,0.401161,1
+50000,read_heavy,WA-SRank (rho=0.5),S4,0.156667,4
+50000,read_heavy,WA-SRank (rho=0.5),S5,0.254494,3
+50000,read_heavy,WA-SRank (rho=2.0),S1,0.0,5
+50000,read_heavy,WA-SRank (rho=2.0),S2,0.303333,2
+50000,read_heavy,WA-SRank (rho=2.0),S3,0.394644,1
+50000,read_heavy,WA-SRank (rho=2.0),S4,0.156667,4
+50000,read_heavy,WA-SRank (rho=2.0),S5,0.247977,3
+50000,balanced,SRank (baseline),S1,0.574074,5
+50000,balanced,SRank (baseline),S2,0.851852,4
+50000,balanced,SRank (baseline),S3,0.907407,3
+50000,balanced,SRank (baseline),S4,0.962963,2
+50000,balanced,SRank (baseline),S5,1.018519,1
+50000,balanced,WA-SRank (full),S1,0.0,3
+50000,balanced,WA-SRank (full),S2,0.15,2
+50000,balanced,WA-SRank (full),S3,0.181609,1
+50000,balanced,WA-SRank (full),S4,-0.12,5
+50000,balanced,WA-SRank (full),S5,-0.088391,4
+50000,balanced,WA-SRank w/o F,S1,0.0,3
+50000,balanced,WA-SRank w/o F,S2,0.166667,1
+50000,balanced,WA-SRank w/o F,S3,0.149809,2
+50000,balanced,WA-SRank w/o F,S4,-0.055556,4
+50000,balanced,WA-SRank w/o F,S5,-0.072413,5
+50000,balanced,WA-SRank w/o A,S1,0.0,5
+50000,balanced,WA-SRank w/o A,S2,0.316667,4
+50000,balanced,WA-SRank w/o A,S3,0.348276,3
+50000,balanced,WA-SRank w/o A,S4,0.44,2
+50000,balanced,WA-SRank w/o A,S5,0.471609,1
+50000,balanced,WA-SRank w/o R,S1,0.0,3
+50000,balanced,WA-SRank w/o R,S2,0.15,2
+50000,balanced,WA-SRank w/o R,S3,0.203333,1
+50000,balanced,WA-SRank w/o R,S4,-0.12,5
+50000,balanced,WA-SRank w/o R,S5,-0.066667,4
+50000,balanced,WA-SRank (rho=0.5),S1,0.0,3
+50000,balanced,WA-SRank (rho=0.5),S2,0.15,2
+50000,balanced,WA-SRank (rho=0.5),S3,0.192471,1
+50000,balanced,WA-SRank (rho=0.5),S4,-0.12,5
+50000,balanced,WA-SRank (rho=0.5),S5,-0.077529,4
+50000,balanced,WA-SRank (rho=2.0),S1,0.0,3
+50000,balanced,WA-SRank (rho=2.0),S2,0.15,2
+50000,balanced,WA-SRank (rho=2.0),S3,0.159885,1
+50000,balanced,WA-SRank (rho=2.0),S4,-0.12,5
+50000,balanced,WA-SRank (rho=2.0),S5,-0.110115,4
+50000,write_heavy,SRank (baseline),S1,0.574074,5
+50000,write_heavy,SRank (baseline),S2,0.851852,4
+50000,write_heavy,SRank (baseline),S3,0.907407,3
+50000,write_heavy,SRank (baseline),S4,0.962963,2
+50000,write_heavy,SRank (baseline),S5,1.018519,1
+50000,write_heavy,WA-SRank (full),S1,0.0,1
+50000,write_heavy,WA-SRank (full),S2,0.0,1
+50000,write_heavy,WA-SRank (full),S3,-0.033448,3
+50000,write_heavy,WA-SRank (full),S4,-0.396667,4
+50000,write_heavy,WA-SRank (full),S5,-0.430115,5
+50000,write_heavy,WA-SRank w/o F,S1,0.0,3
+50000,write_heavy,WA-SRank w/o F,S2,0.166667,1
+50000,write_heavy,WA-SRank w/o F,S3,0.149809,2
+50000,write_heavy,WA-SRank w/o F,S4,-0.055556,4
+50000,write_heavy,WA-SRank w/o F,S5,-0.072413,5
+50000,write_heavy,WA-SRank w/o A,S1,0.0,5
+50000,write_heavy,WA-SRank w/o A,S2,0.3,3
+50000,write_heavy,WA-SRank w/o A,S3,0.266552,4
+50000,write_heavy,WA-SRank w/o A,S4,0.426667,1
+50000,write_heavy,WA-SRank w/o A,S5,0.393219,2
+50000,write_heavy,WA-SRank w/o R,S1,0.0,2
+50000,write_heavy,WA-SRank w/o R,S2,0.0,2
+50000,write_heavy,WA-SRank w/o R,S3,0.01,1
+50000,write_heavy,WA-SRank w/o R,S4,-0.396667,5
+50000,write_heavy,WA-SRank w/o R,S5,-0.386667,4
+50000,write_heavy,WA-SRank (rho=0.5),S1,0.0,1
+50000,write_heavy,WA-SRank (rho=0.5),S2,0.0,1
+50000,write_heavy,WA-SRank (rho=0.5),S3,-0.011724,3
+50000,write_heavy,WA-SRank (rho=0.5),S4,-0.396667,4
+50000,write_heavy,WA-SRank (rho=0.5),S5,-0.408391,5
+50000,write_heavy,WA-SRank (rho=2.0),S1,0.0,1
+50000,write_heavy,WA-SRank (rho=2.0),S2,0.0,1
+50000,write_heavy,WA-SRank (rho=2.0),S3,-0.076896,3
+50000,write_heavy,WA-SRank (rho=2.0),S4,-0.396667,4
+50000,write_heavy,WA-SRank (rho=2.0),S5,-0.473563,5

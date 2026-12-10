@@ -111,6 +111,65 @@ Charts:
 - `results/charts/fig3_write_update_scalability.png`: E3 and E4 across dataset sizes
 - `results/charts/fig4_storage_efficiency.png`: storage size across dataset sizes
 
+## Baseline (SRank) and proposed extension (WA-SRank)
+
+**Base paper.** S. Sachdeva, N. Bansal and H. Bansal, "SRank: Guiding schema selection in NoSQL document stores," *Data & Knowledge Engineering*, vol. 154, art. 102360, 2024, doi:[10.1016/j.datak.2024.102360](https://doi.org/10.1016/j.datak.2024.102360). The paper does not publish code or data, so SRank is re-implemented from its Section 3 (`scripts/srank_model.py`). No third-party code is reused.
+
+**SRank** scores each candidate schema as the mean over workload queries of path coverage (PC, the share of a query's entity pairs that the schema embeds) plus a query metric (QM). QM depends only on the query, so the ranking is decided by PC alone, which rewards embedding for both reads and writes and ignores how often each query runs.
+
+**WA-SRank** (proposed) keeps PC and adds three components, each of which can be switched off for the ablation study:
+
+| Component | What it changes |
+|-----------|-----------------|
+| F: frequency weighting | Weights each query by its share of the workload mix instead of the unweighted mean |
+| A: access-root awareness | A read pays `depth/L` when its starting entity is nested; a write keeps the PC benefit only when its target is a top-level document, otherwise it pays `depth/L` |
+| R: redundancy penalty | A write to an entity stored as several copies pays `rho * log10(copies) / log10(n_max)` |
+
+With F, A and R all switched off, WA-SRank ranks schemas exactly like SRank.
+
+**Schema alternatives** for the e-commerce ERD, each loaded into its own database (`srank_s1` ... `srank_s5`):
+
+| Schema | Structure |
+|--------|-----------|
+| S1 | Full referencing: customers, products, orders, orderItems |
+| S2 | Items embedded in orders (same structure as `ecommerce_embedded`) |
+| S3 | Items and a product snapshot (name, category, price) embedded in orders; products kept as the catalogue |
+| S4 | Orders and items embedded in customers |
+| S5 | Orders, items and product snapshot embedded in customers |
+
+**Workload queries:** Q1 read an order with items, Q2 read a customer with all orders and items, Q3 read an order with items and product details, Q4 update an item's quantity and subtotal, Q5 insert an order with 3 items, Q6 rename a product (propagated to the snapshots in S3 and S5). Mixes: read-heavy (90 % reads), balanced (50 %), write-heavy (10 %); see `WORKLOADS` in `scripts/srank_ecommerce.py`.
+
+### Running the SRank pipeline
+
+```
+python scripts/srank_reproduce_hrs.py              # 1. reproduce the paper's HRS case (Tables 3-6)
+python scripts/srank_ecommerce.py                  # 2-4. SRank, WA-SRank and ablation predictions
+python scripts/load_schemas.py --orders 10000      # load S1-S5 at 10,000 orders
+python scripts/workload_benchmark.py               # 5-6. correctness checks, then mixed-workload benchmark
+python scripts/load_schemas.py --orders 50000      # repeat for 50,000 orders
+python scripts/workload_benchmark.py
+python scripts/evaluate_ranking.py                 # 6. predicted vs measured rankings, charts
+```
+
+`load_schemas.py` generates the data in memory with the same generator and seed as `generate_dataset.py`, so it does not touch `dataset/` or the two databases used by `benchmark.py`. Wait for each load to finish before starting the benchmark.
+
+`workload_benchmark.py` first checks that Q1-Q3 return identical results in all five schemas for 25 random targets, that each write is visible in every schema, and that a product rename leaves no stale copies in S3 and S5 (`results/workload/verification_<size>.txt`). It stops if any check fails. The benchmark is closed-loop: 1, 4 or 8 client threads pick queries at random according to the mix (seeded) and record each latency. Every schema gets 8 s of measurement per repetition, split into 4 slices of 2 s (each after 0.5 s of unrecorded warm-up). The five schemas take turns slice by slice, with the order rotated per slice and per repetition, so background load on the machine is spread evenly over the schemas instead of hitting one schema's run. After each slice the script deletes the inserted orders and restores every updated item and product; after each round of slices it runs `fsync` and waits 0.5 s. There are 3 repetitions per configuration.
+
+Two earlier designs were discarded. Running each schema for 8 s in one block let dirty pages left by write-heavy runs slow down the next runs (one configuration dropped from about 1,500 to 135 ops/s). Adding `fsync` between blocks fixed that, but background processes on the test laptop (OneDrive sync, the IDE) still changed throughput by up to 40 % between blocks, which was larger than some differences between schemas. Interleaving the schemas addresses this. Options: `--clients`, `--reps`, `--duration`, `--warmup`, `--workloads`, `--verify-only`.
+
+### Outputs
+
+| File | Content |
+|------|---------|
+| `results/srank/hrs_reproduction.md` | Our SRank values vs the paper's Tables 3-6, and a rank-correlation check of the paper's own validation (Table 15) |
+| `results/srank/predictions.md`, `.csv` | PC, QM, and the rank each method gives each schema per workload and size |
+| `results/workload/workload_runs.csv` | One row per run: throughput, mean, p50, p95, p99 latency, errors, mongod resident memory |
+| `results/workload/workload_queries.csv` | Per-query count, mean and p95 latency for each run |
+| `results/workload/storage.csv` | Data and index size per schema |
+| `results/srank/evaluation.md` | Kendall tau, Spearman rho, top-1 hit and regret per method, measured means ± SD |
+| `results/srank/ablation_summary.csv` | The same metrics averaged per method (ablation table) |
+| `results/workload/charts/` | Figures 5-9: throughput, p95, client scalability, ranking accuracy, storage |
+
 ## Execution Evidence
 
 Screenshots of the final benchmark run are in `screenshots/`. The latency and storage values in screenshots 01, 02 and 05 are the same values stored in `results/benchmark_results.csv` and reported above.
