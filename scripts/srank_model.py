@@ -22,6 +22,8 @@ WA-SRank (proposed). Three components can be switched off for the ablation study
                             document, otherwise it pays depth(target)/L.
   R  redundancy penalty   : a write whose target entity is stored as several copies
                             pays rho * log10(copies) / log10(n_max).
+                            (The paper calls this weight lambda, to avoid a clash
+                            with Spearman's rho.)
   WA-SRank(s) = sum_q w_q * U(q, s).  QM is dropped because it does not depend on s.
   With F, A and R all switched off, WA-SRank ranks schemas exactly like SRank.
 """

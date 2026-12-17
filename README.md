@@ -158,7 +158,7 @@ Charts:
 |-----------|-----------------|
 | F: frequency weighting | Weights each query by its share of the workload mix instead of the unweighted mean |
 | A: access-root awareness | A read pays `depth/L` when its starting entity is nested; a write keeps the PC benefit only when its target is a top-level document, otherwise it pays `depth/L` |
-| R: redundancy penalty | A write to an entity stored as several copies pays `rho * log10(copies) / log10(n_max)` |
+| R: redundancy penalty | A write to an entity stored as several copies pays `rho * log10(copies) / log10(n_max)` (the paper calls this weight λ, so it is not confused with Spearman's ρ) |
 
 With F, A and R all switched off, WA-SRank ranks schemas exactly like SRank.
 
