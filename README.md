@@ -1,4 +1,4 @@
-# WA-SRank: Workload-Aware Schema Ranking for MongoDB Document Stores
+﻿# WA-SRank: Workload-Aware Schema Ranking for MongoDB Document Stores
 
 This repository re-implements the SRank schema-ranking method (Sachdeva et al., DKE 2024), proposes a workload-aware extension (WA-SRank), and evaluates both against measured MongoDB performance on an e-commerce schema (Customer, Product, Orders, OrderItem).
 
@@ -18,7 +18,9 @@ The work has two parts:
 ## Repository layout
 
 ```
-ERD diagram.svg            Entity-relationship diagram of the source schema
+figures/
+  ERD diagram.png          Entity-relationship diagram of the source schema
+  fig_methodology_flow.png Methodology flow diagram
 dataset/                   Generated source data (50,000-order version)
   customers.json, products.json, orders.json, orderItems.json
   check_references.py      Referential integrity checks on both databases
@@ -196,12 +198,13 @@ Two earlier designs were discarded. Running each schema for 8 s in one block let
 
 | File | Content |
 |------|---------|
-| `results/srank/hrs_reproduction.md` | Our SRank values vs the paper's Tables 3-6, and a rank-correlation check of the paper's own validation (Table 15) |
+| `results/srank/hrs_reproduction.md`, `.csv` | Our SRank values vs the paper's Tables 3-6, and a rank-correlation check of the paper's own validation (Table 15) |
 | `results/srank/predictions.md`, `.csv` | PC, QM, and the rank each method gives each schema per workload and size |
 | `results/workload/workload_runs.csv` | One row per run: throughput, mean, p50, p95, p99 latency, errors, mongod resident memory |
 | `results/workload/workload_queries.csv` | Per-query count, mean and p95 latency for each run |
 | `results/workload/storage.csv` | Data and index size per schema |
 | `results/srank/evaluation.md` | Kendall tau, Spearman rho, top-1 hit and regret per method, measured means ± SD |
+| `results/srank/ranking_evaluation.csv` | The same metrics per ground truth, dataset size, workload, client count and method |
 | `results/srank/ablation_summary.csv` | The same metrics averaged per method (ablation table) |
 | `results/workload/charts/` | Figures 5-9: throughput, p95, client scalability, ranking accuracy, storage |
 
