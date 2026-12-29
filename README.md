@@ -40,6 +40,7 @@ scripts/
   load_schemas.py          Loads schemas S1-S5 into srank_s1 ... srank_s5
   workload_benchmark.py    Correctness checks and mixed-workload benchmark on S1-S5
   evaluate_ranking.py      Compares predicted and measured rankings, draws Figures 5-9
+  extra_analysis.py        Baselines, paired tests, noise (CV) and ablation summary for Section IV
 results/
   benchmark_results.csv    Latency statistics and storage size per dataset size, experiment and model
   charts/                  Figures 1-4
@@ -186,6 +187,7 @@ python scripts/workload_benchmark.py               # 4. correctness checks, then
 python scripts/load_schemas.py --orders 50000      # 5. repeat steps 3-4 for 50,000 orders
 python scripts/workload_benchmark.py
 python scripts/evaluate_ranking.py                 # 6. predicted vs measured rankings, charts
+python scripts/extra_analysis.py                  # 7. baselines, paired tests, noise, ablation summary
 ```
 
 `load_schemas.py` generates the data in memory with the same generator and seed as `generate_dataset.py`, so it does not touch `dataset/` or the two databases used by `benchmark.py`. Wait for each load to finish before starting the benchmark.
@@ -206,6 +208,7 @@ Two earlier designs were discarded. Running each schema for 8 s in one block let
 | `results/srank/evaluation.md` | Kendall tau, Spearman rho, top-1 hit and regret per method, measured means ± SD |
 | `results/srank/ranking_evaluation.csv` | The same metrics per ground truth, dataset size, workload, client count and method |
 | `results/srank/ablation_summary.csv` | The same metrics averaged per method (ablation table) |
+| `results/srank/extra_analysis.txt` | Output of `extra_analysis.py`: per-workload results, static-policy and random baselines, Wilcoxon tests and bootstrap 95 % intervals over the 18 configurations, ablation changes, throughput mean/SD/CV, and embedded-vs-referenced ratios. It is the source of Tables V, VII and X-XII in the report |
 | `results/workload/charts/` | Figures 5-9: throughput, p95, client scalability, ranking accuracy, storage |
 
 ## Execution Evidence

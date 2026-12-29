@@ -1,0 +1,129 @@
+Check: max |regret recomputed - regret stored| = 0.0005
+
+== A. SRank vs WA-SRank per workload mix (mean over 3 client counts)
+                                             Kendall_tau  Spearman_rho  Top1_hit  Regret_pct
+Dataset_Orders Workload    Method                                                           
+10000          balanced    SRank (baseline)       -0.133         0.033     0.000      20.793
+                           WA-SRank (full)         0.133         0.367     0.000       6.941
+               read_heavy  SRank (baseline)        0.533         0.667     0.667       2.012
+                           WA-SRank (full)         0.533         0.667     0.333       4.702
+               write_heavy SRank (baseline)       -0.200        -0.200     0.000      44.381
+                           WA-SRank (full)         0.246         0.274     0.167      20.933
+50000          balanced    SRank (baseline)       -0.200        -0.300     0.000      54.321
+                           WA-SRank (full)         0.067         0.033     0.000      34.799
+               read_heavy  SRank (baseline)        0.400         0.467     0.333       3.855
+                           WA-SRank (full)         0.800         0.867     0.667       1.244
+               write_heavy SRank (baseline)       -0.267        -0.367     0.000      54.865
+                           WA-SRank (full)         0.386         0.479     0.333      13.722
+
+== B. Relative improvement and spread over configurations
+10000 regret reduction %: 51.5 | absolute (pp): 11.54
+50000 regret reduction %: 56.0 | absolute (pp): 21.09
+                                Kendall_tau             Regret_pct                
+                                       mean    std  max       mean     std     max
+Dataset_Orders Method                                                             
+10000          SRank (baseline)       0.067  0.400  0.6     22.396  20.130  53.857
+               WA-SRank (full)        0.304  0.254  0.6     10.859   9.638  29.255
+50000          SRank (baseline)      -0.022  0.367  0.6     37.680  26.709  71.817
+               WA-SRank (full)        0.418  0.360  1.0     16.588  14.879  38.343
+
+== C. Static-policy and random baselines (mean over 9 configurations per size)
+10000 regret % by always-recommending: {'S1': 40.27, 'S2': 11.18, 'S3': 13.71, 'S4': 10.46, 'S5': 22.4} | random (expected): 19.6
+10000 top-1 hit rate by always-recommending: {'S1': 0.0, 'S2': 0.444, 'S3': 0.111, 'S4': 0.222, 'S5': 0.222} | random: 0.2
+10000 WA-SRank (full) regret %: 10.86
+50000 regret % by always-recommending: {'S1': 32.68, 'S2': 2.15, 'S3': 24.39, 'S4': 9.05, 'S5': 37.68} | random (expected): 21.19
+50000 top-1 hit rate by always-recommending: {'S1': 0.0, 'S2': 0.444, 'S3': 0.222, 'S4': 0.222, 'S5': 0.111} | random: 0.2
+50000 WA-SRank (full) regret %: 16.59
+
+== D. Paired tests, SRank vs WA-SRank (full), 18 configurations
+Kendall_tau mean diff 0.339 | 95% bootstrap CI (0.169, 0.515) | Wilcoxon p 0.0034 | WA higher/equal/lower: 11 6 1
+Spearman_rho mean diff 0.398 | 95% bootstrap CI (0.197, 0.605) | Wilcoxon p 0.0045 | WA higher/equal/lower: 11 6 1
+Regret_pct mean diff -16.314 | 95% bootstrap CI (-24.509, -8.745) | Wilcoxon p 0.0005 | WA higher/equal/lower: 3 0 15
+Top1_hit mean diff 0.083 | 95% bootstrap CI (-0.194, 0.361) | Wilcoxon p 0.7127 | WA higher/equal/lower: 6 9 3
+10000 Kendall_tau mean diff 0.238 | higher/equal/lower: 4 4 1
+10000 Regret_pct mean diff -11.537 | higher/equal/lower: 2 0 7
+50000 Kendall_tau mean diff 0.44 | higher/equal/lower: 7 2 0
+50000 Regret_pct mean diff -21.092 | higher/equal/lower: 1 0 8
+
+== E. Ablation summary (relative throughput)
+                                 Kendall_tau  Spearman_rho  Top1_hit  Regret_pct
+Dataset_Orders Method                                                           
+10000          SRank (baseline)       0.0667        0.1667    0.2222     22.3956
+               WA-SRank (full)        0.3042        0.4356    0.1667     10.8586
+               WA-SRank w/o A         0.2000        0.3333    0.4444      8.3271
+               WA-SRank w/o F         0.2000        0.2556    0.4444     11.1810
+               WA-SRank w/o R         0.1402        0.2532    0.1111     13.7108
+50000          SRank (baseline)      -0.0222       -0.0667    0.1111     37.6804
+               WA-SRank (full)        0.4177        0.4596    0.3333     16.5884
+               WA-SRank w/o A         0.1111        0.1222    0.2222     21.4583
+               WA-SRank w/o F         0.2889        0.4111    0.4444      2.1537
+               WA-SRank w/o R         0.2538        0.2544    0.2222     24.3867
+Change relative to full WA-SRank (delta tau-b, delta regret in pp):
+10000 WA-SRank w/o F -0.1042 0.32
+10000 WA-SRank w/o A -0.1042 -2.53
+10000 WA-SRank w/o R -0.164 2.85
+10000 SRank (baseline) -0.2375 11.54
+50000 WA-SRank w/o F -0.1288 -14.43
+50000 WA-SRank w/o A -0.3066 4.87
+50000 WA-SRank w/o R -0.1639 7.8
+50000 SRank (baseline) -0.4399 21.09
+Recommended schema without each component:
+WA-SRank w/o F {(10000, 'balanced'): 'S2,S2,S2', (10000, 'read_heavy'): 'S2,S2,S2', (10000, 'write_heavy'): 'S2,S2,S2', (50000, 'balanced'): 'S2,S2,S2', (50000, 'read_heavy'): 'S2,S2,S2', (50000, 'write_heavy'): 'S2,S2,S2'}
+WA-SRank w/o A {(10000, 'balanced'): 'S5,S5,S5', (10000, 'read_heavy'): 'S5,S5,S5', (10000, 'write_heavy'): 'S4,S4,S4', (50000, 'balanced'): 'S5,S5,S5', (50000, 'read_heavy'): 'S5,S5,S5', (50000, 'write_heavy'): 'S4,S4,S4'}
+WA-SRank w/o R {(10000, 'balanced'): 'S3,S3,S3', (10000, 'read_heavy'): 'S3,S3,S3', (10000, 'write_heavy'): 'S3,S3,S3', (50000, 'balanced'): 'S3,S3,S3', (50000, 'read_heavy'): 'S3,S3,S3', (50000, 'write_heavy'): 'S3,S3,S3'}
+
+== F. Throughput and p95 at 50,000 orders, 4 clients (mean, SD, CV%)
+                         tp      sd    p95  p95_sd  cv_pct
+Workload    Schema                                        
+balanced    S1      1135.09   40.43   8.34    0.16    3.56
+            S2      1872.41  267.35   5.62    1.21   14.28
+            S3      1287.49  200.26   8.69    2.54   15.55
+            S4      1899.99   62.70   5.21    0.18    3.30
+            S5       909.68  253.99  10.84    2.03   27.92
+read_heavy  S1      2492.46  356.98   3.66    1.23   14.32
+            S2      3297.69  173.59   2.21    0.24    5.26
+            S3      3324.00   67.52   2.19    0.10    2.03
+            S4      2977.15  485.33   2.31    0.18   16.30
+            S5      3452.39   68.07   1.89    0.06    1.97
+write_heavy S1      2764.73  175.91   2.59    0.22    6.36
+            S2      3775.98  214.85   1.84    0.24    5.69
+            S3      2437.33   77.72   7.60    0.15    3.19
+            S4      3564.53  811.18   2.20    1.03   22.76
+            S5      1770.22  131.46  13.77    0.55    7.43
+CV% over all 90 schema-configuration cells: {'count': 90.0, 'mean': 16.3, 'std': 17.0, 'min': 0.0, '25%': 4.8, '50%': 12.0, '75%': 20.7, 'max': 84.3}
+CV% at 50,000 orders only: {'count': 45.0, 'mean': 15.2, 'std': 15.2, 'min': 1.5, '25%': 4.5, '50%': 10.5, '75%': 16.4, 'max': 56.8}
+
+== G. Lead of the best schema over the runner-up vs the best schema's CV (raw mean throughput)
+(10000, 'balanced', 1) S2 S3 gap % 7.1 | CV of best % 13.7
+(10000, 'balanced', 4) S2 S4 gap % 3.8 | CV of best % 12.2
+(10000, 'balanced', 8) S2 S3 gap % 6.4 | CV of best % 11.6
+(10000, 'read_heavy', 1) S5 S3 gap % 1.1 | CV of best % 1.8
+(10000, 'read_heavy', 4) S5 S2 gap % 6.0 | CV of best % 15.9
+(10000, 'read_heavy', 8) S3 S5 gap % 6.0 | CV of best % 4.6
+(10000, 'write_heavy', 1) S2 S4 gap % 7.2 | CV of best % 26.1
+(10000, 'write_heavy', 4) S4 S2 gap % 10.4 | CV of best % 7.5
+(10000, 'write_heavy', 8) S4 S1 gap % 23.6 | CV of best % 15.0
+(50000, 'balanced', 1) S2 S4 gap % 11.3 | CV of best % 5.6
+(50000, 'balanced', 4) S4 S2 gap % 1.5 | CV of best % 3.3
+(50000, 'balanced', 8) S2 S4 gap % 12.1 | CV of best % 11.5
+(50000, 'read_heavy', 1) S3 S5 gap % 7.7 | CV of best % 3.7
+(50000, 'read_heavy', 4) S5 S3 gap % 3.7 | CV of best % 2.0
+(50000, 'read_heavy', 8) S3 S2 gap % 3.4 | CV of best % 28.5
+(50000, 'write_heavy', 1) S2 S4 gap % 13.8 | CV of best % 54.5
+(50000, 'write_heavy', 4) S2 S4 gap % 5.6 | CV of best % 5.7
+(50000, 'write_heavy', 8) S4 S2 gap % 1.8 | CV of best % 5.7
+Configurations where the gap exceeds the CV of the best schema: 7 of 18
+
+== H. Embedded vs referenced (preliminary experiment, 30 measured runs per cell)
+1000 E1 emb 0.6615 (SD 0.333) ref 2.4430 (SD 0.540) | embedded 3.69x faster | Welch p = 3.1e-20
+1000 E2 emb 1.0574 (SD 0.453) ref 2.7295 (SD 0.559) | embedded 2.58x faster | Welch p = 4.1e-18
+1000 E3 emb 1.2920 (SD 0.418) ref 0.8137 (SD 0.434) | referenced 37.0% lower | Welch p = 5.6e-05
+1000 E4 emb 0.5113 (SD 0.250) ref 0.8771 (SD 0.498) | embedded 1.72x faster | Welch p = 0.00083
+10000 E1 emb 0.5600 (SD 0.242) ref 2.8813 (SD 0.638) | embedded 5.15x faster | Welch p = 1.9e-20
+10000 E2 emb 0.8907 (SD 0.360) ref 3.0151 (SD 0.626) | embedded 3.39x faster | Welch p = 1.3e-20
+10000 E3 emb 1.3002 (SD 0.377) ref 1.0521 (SD 0.333) | referenced 19.1% lower | Welch p = 0.0091
+10000 E4 emb 0.6368 (SD 0.226) ref 1.2968 (SD 0.276) | embedded 2.04x faster | Welch p = 2.9e-14
+50000 E1 emb 0.6719 (SD 0.342) ref 3.2601 (SD 0.865) | embedded 4.85x faster | Welch p = 9.8e-18
+50000 E2 emb 1.3638 (SD 0.447) ref 3.5556 (SD 0.917) | embedded 2.61x faster | Welch p = 7e-15
+50000 E3 emb 1.5943 (SD 0.609) ref 1.1676 (SD 0.395) | referenced 26.8% lower | Welch p = 0.0023
+50000 E4 emb 0.5649 (SD 0.203) ref 1.2158 (SD 0.306) | embedded 2.15x faster | Welch p = 4.1e-13
